@@ -24,6 +24,9 @@ void Client::connect()
 	{
 		std::cout << "Failed to connect to 127.0.0.1:53000" << std::endl;
 	}
+
+	std::thread RunS_thread([&] {run(); });
+	RunS_thread.detach();
 }
 
 

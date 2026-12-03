@@ -11,6 +11,9 @@ void Server::init()
 	{
 		std::cout << "Couldn't Bind Listener to port 53000" << std::endl;
 	}
+
+	std::thread RunC_thread([&] {run(); });
+	RunC_thread.detach();
 }
 
 void Server::input()
@@ -31,12 +34,13 @@ void Server::input()
 
 void Server::run()
 {
+
 	std::thread input_thread([&] {input(); });
 	input_thread.detach();
 
 	while (running)
 	{
-		
+
 		sf::TcpSocket& c_sock = *connections.emplace_back(std::make_unique<sf::TcpSocket>());
 
 		if (listener->accept(c_sock) != sf::Socket::Status::Done)
@@ -44,28 +48,29 @@ void Server::run()
 			connections.pop_back();
 			std::cout << "Connection failed on server side" << std::endl;
 			continue;
-
-			workers.emplace_back([&] {
-
-				listen(c_sock);
-				std::cout << "Disconnect Detected" << std::endl;
-				std::lock_guard<std::mutex> lck(mutex);
-
-				for (int i = 0; i < connections.size(); i++)
-				{
-					if (connections[i]->getRemotePort() == c_sock.getRemotePort())
-					{
-						connections.erase(std::next(connections.begin(), i));
-						break;
-					}
-				}
-
-				});
 		}
 
+		workers.emplace_back([this, &c_sock] 
+	    {
+			listen(c_sock);
+
+			std::cout << "Disconnect Detected" << std::endl;
+
+			std::lock_guard<std::mutex> lck(mutex);
+
+			for (int i = 0; i < connections.size(); i++)
+			{
+				if (connections[i]->getRemotePort() == c_sock.getRemotePort())
+				{
+					connections.erase(std::next(connections.begin(), i));
+					break;
+				}
+			}
+			
+		});
+		
 		std::cout << "Client Connected" << c_sock.getRemotePort() << std::endl;
 	}
-
 }
 
 void Server::listen(sf::TcpSocket& c_socket)
