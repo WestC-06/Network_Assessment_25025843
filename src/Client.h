@@ -13,6 +13,8 @@ class Client
 	void connect();
 	void input();
 	void run();
+	void listen(sf::TcpSocket& c_socket);
+
 	std::atomic<bool> running = false;
 	std::atomic<bool> connected = false;
 

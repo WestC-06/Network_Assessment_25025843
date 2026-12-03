@@ -15,7 +15,7 @@ void Client::connect()
 
 	else 
 	{
-		std::cout << "failed to connect to 127.0.0.1::53000" << std::endl;
+		std::cout << "failed to connect to 127.0.0.1::53000" << std::endl; 
 	}
 }
 
@@ -65,3 +65,31 @@ void Client::run()
 	}
 
 }
+
+void Client::listen(sf::TcpSocket& c_socket)
+{
+	bool continue_recieving = true;
+	char data[1028];
+	std::size_t recieved;
+
+	while (continue_recieving)
+	{
+		sf::Socket::Status status = c_socket.receive(data, 1028, recieved);
+
+		if (status == sf::Socket::Status::Disconnected)
+		{
+			continue_recieving = false;
+			std::cout << "Disconnected" << std::endl;
+		}
+
+		if (recieved < 1028)
+		{
+			data[recieved] = '\0';
+		}
+
+		std::cout << reinterpret_cast<char*>(data) << std::endl;
+
+	}
+  
+   c_socket.disconnect();
+ }
