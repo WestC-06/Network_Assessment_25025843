@@ -2,22 +2,30 @@
 
 void Client::connect()
 {
-	if (socket == nullptr) 
+	if (socket == nullptr)
 	{
 		socket = std::make_unique<sf::TcpSocket>();
 	}
 
-	if (socket->connect(*sf::IpAddress::fromString("127.0.01.1"), 53000) == sf::Socket::Status::Done)
+	auto ip = sf::IpAddress::resolve("127.0.0.1");
+
+	if (!ip.has_value())
+	{
+		std::cout << "Failed to resolve IP address" << std::endl;
+		return;
+	}
+
+	if (socket->connect(*ip, 53000) == sf::Socket::Status::Done)
 	{
 		std::cout << "You're connected" << std::endl;
 		connected = true;
 	}
-
-	else 
+	else
 	{
-		std::cout << "failed to connect to 127.0.0.1::53000" << std::endl; 
+		std::cout << "Failed to connect to 127.0.0.1:53000" << std::endl;
 	}
 }
+
 
 void Client::input()
 {
@@ -25,7 +33,6 @@ void Client::input()
 	{
 		std::string str;
 		std::getline(std::cin, str);
-		std::cin.clear();
 
 		if (connected)
 		{
@@ -43,6 +50,7 @@ void Client::run()
 	while (running)
 	{
 		char static_buffer[1028];
+		
 		while (connected)
 		{
 			std::size_t recieved;
@@ -55,6 +63,7 @@ void Client::run()
 				socket->disconnect();
 				break;
 			}
+			
 			else
 			{
 				if (recieved < 1028) static_buffer[recieved] = '\0';
@@ -65,31 +74,3 @@ void Client::run()
 	}
 
 }
-
-void Client::listen(sf::TcpSocket& c_socket)
-{
-	bool continue_recieving = true;
-	char data[1028];
-	std::size_t recieved;
-
-	while (continue_recieving)
-	{
-		sf::Socket::Status status = c_socket.receive(data, 1028, recieved);
-
-		if (status == sf::Socket::Status::Disconnected)
-		{
-			continue_recieving = false;
-			std::cout << "Disconnected" << std::endl;
-		}
-
-		if (recieved < 1028)
-		{
-			data[recieved] = '\0';
-		}
-
-		std::cout << reinterpret_cast<char*>(data) << std::endl;
-
-	}
-  
-   c_socket.disconnect();
- }

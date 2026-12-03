@@ -31,8 +31,12 @@ void Server::input()
 
 void Server::run()
 {
+	std::thread input_thread([&] {input(); });
+	input_thread.detach();
+
 	while (running)
 	{
+		
 		sf::TcpSocket& c_sock = *connections.emplace_back(std::make_unique<sf::TcpSocket>());
 
 		if (listener->accept(c_sock) != sf::Socket::Status::Done)
@@ -52,6 +56,7 @@ void Server::run()
 					if (connections[i]->getRemotePort() == c_sock.getRemotePort())
 					{
 						connections.erase(std::next(connections.begin(), i));
+						break;
 					}
 				}
 
@@ -93,7 +98,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 	c_socket.disconnect();
 }
 
-void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
+void::Server::relay(std::string buffer, sf::TcpSocket& c_socket)
 {
 	char* message = reinterpret_cast<char*>(buffer.data());
 
@@ -107,3 +112,4 @@ void Server::relay(std::string buffer, sf::TcpSocket& c_socket)
 		}
 	}
 }
+
