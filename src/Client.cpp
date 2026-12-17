@@ -17,7 +17,7 @@ void Client::connect()
 
 	if (socket->connect(*ip, 53000) == sf::Socket::Status::Done)
 	{
-		std::cout << "You're connected" << std::endl;
+		std::cout << "You're connected \n \nClient Port: " << socket->getLocalPort() << std::endl;
 		connected = true;
 	}
 	else
@@ -37,8 +37,10 @@ void Client::input()
 		std::string str;
 		std::getline(std::cin, str);
 
+
 		if (connected)
 		{
+			str = "Client: " + str;
 			socket->send(reinterpret_cast<char*>(str.data()), str.length());
 		}
 	}

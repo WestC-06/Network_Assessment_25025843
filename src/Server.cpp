@@ -23,6 +23,7 @@ void Server::input()
 		std::string str;
 		std::getline(std::cin, str);
 		std::cin.clear();
+		str = "Server: " + str;
 
 		std::lock_guard<std::mutex> lck(mutex);
 		for (std::unique_ptr<sf::TcpSocket>& connection : connections)
@@ -69,7 +70,7 @@ void Server::run()
 			
 		});
 		
-		std::cout << "Client Connected" << c_sock.getRemotePort() << std::endl;
+		std::cout << "Client Connected \n \nServer Port: " << c_sock.getRemotePort() << std::endl;
 	}
 }
 
@@ -105,7 +106,9 @@ void Server::listen(sf::TcpSocket& c_socket)
 
 void::Server::relay(std::string buffer, sf::TcpSocket& c_socket)
 {
-	char* message = reinterpret_cast<char*>(buffer.data());
+	std::string str = "Client: " + buffer;
+	
+	char* message = reinterpret_cast<char*>(str.data());
 
 	std::lock_guard<std::mutex> lck(mutex);
 
